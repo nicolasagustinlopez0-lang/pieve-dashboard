@@ -1299,7 +1299,7 @@ function renderSanita() {
   }
   lineChart("chartSS", ssLabels, [{ label:ssLineLabel, data:ssData, borderColor:ssLineColor, backgroundColor:ssLineColor+"20", borderWidth:activeGrp.san==="ALL"?2.5:2, pointRadius:3, tension:.3, fill:false }], "SS/capo [kg]");
   document.getElementById("chartSS-title").textContent="Ingestione Sostanza Secca per Capo  "+ssTitleSuffix;
-  //  Summary fila promedio del periodo
+  
 const sanDKeysSorted = dates.map(d=>dateSortKey(d)).sort();
 const sanDesde = dates.find(d=>dateSortKey(d)===sanDKeysSorted[0]);
 const sanHasta = dates.find(d=>dateSortKey(d)===sanDKeysSorted[sanDKeysSorted.length-1]);
@@ -1343,7 +1343,7 @@ document.getElementById("san-table").innerHTML=rows.sort((a,b)=>dateSortKey(b.Da
   document.getElementById("var-bars-content").innerHTML=varSorted.map(r=>{ const v=n(r.Var_SS_pct); const w=Math.min(Math.abs(v)/maxAbsVar*100,100); const col=v>5?"#16A34A":v<-5?"#DC2626":v<-2?"#D97706":"#64748B"; return `<div class="var-bar-row"><div class="var-bar-lbl">Gr.${r.CreGR}</div><div class="var-bar-track"><div class="var-bar-fill" style="width:${w}%;background:${col}"></div></div><div class="var-bar-pct" style="color:${col}">${PCT(v)}</div></div>`; }).join("");
 }
 
-//  SILOS 
+
 let activeSilo = "ALL";
 let SILOS_LIST = [];
 
@@ -1382,7 +1382,7 @@ function renderSilos() {
   const rows = DATA_SILOS.filter(r => dates.includes(r.Date) && (activeSilo==="ALL"||r.Silo===activeSilo));
   const snap = DATA_SILOS.filter(r => r.Date===latestSelected && (activeSilo==="ALL"||r.Silo===activeSilo));
 
-  //  Scorecards
+  
   const autoVals = snap.map(r=>r.Autonomia_gg).filter(v=>v!==null&&!isNaN(+v)).map(Number);
   const avgAuto = autoVals.length ? autoVals.reduce((a,b)=>a+b,0)/autoVals.length : null;
   const nAlertAuto = snap.filter(r=>r.Alert_Autonomia).length;
@@ -1393,8 +1393,8 @@ function renderSilos() {
     <div class="sc ${nAlertAuto?"red":"green"}"><div class="sc-lbl">Alert autonomia</div><div class="sc-val">${nAlertAuto}</div><div class="sc-sub">Silos sotto 3 giorni</div></div>
     <div class="sc ${nAlertDist?"amber":"green"}"><div class="sc-lbl">Alert distribuito</div><div class="sc-val">${nAlertDist}</div><div class="sc-sub">|| oltre il 10%</div></div>`;
 
-  //  Tabla
-  //  Summary fila promedio del periodo
+  
+  
 const siloDKeysSorted = dates.slice().sort((a,b)=>dateSortKey(a).localeCompare(dateSortKey(b)));
 const siloDesde = siloDKeysSorted[0];
 const siloHasta = siloDKeysSorted[siloDKeysSorted.length-1];
@@ -1497,7 +1497,7 @@ function renderSilosIcons(snap, dateLabel) {
   }).join("");
 }
 
-//  ROBOT DI MUNGITURA 
+
 function renderStackedChart(canvasId, labels, datasets) {
   killChart(canvasId);
   const ctx = document.getElementById(canvasId);
@@ -1538,7 +1538,7 @@ function renderRobot() {
   const dist = robotData.distribution || {};
   const groups = robotData.robotGroups || ["101-102", "103-104", "105-106", "107-108", "109-110", "111", "112-113"];
 
-  // Calculations
+  
   const totalVisits = ddiRows.length;
   const alertVisits = ddiRows.filter(r => r.IsAlert).length;
   const okVisits = totalVisits - alertVisits;
@@ -1548,7 +1548,7 @@ function renderRobot() {
   const avgHours = ddiRows.length ? (ddiRows.reduce((a,r) => a + (r.IntervalloOre||0), 0) / ddiRows.length) : 0;
   const avgMilk = ddiRows.length ? (ddiRows.reduce((a,r) => a + (r.LatteKg||0), 0) / ddiRows.length) : 0;
 
-  // 6 Scorecards Grid
+  
   const scGrid = document.getElementById("robot-scorecards");
   if (scGrid) {
     scGrid.innerHTML = `
@@ -1560,7 +1560,7 @@ function renderRobot() {
       <div class="sc ${alertAlim ? 'amber' : 'green'}"><div class="sc-lbl">Allarmi mangime</div><div class="sc-val">${alertAlim}</div><div class="sc-sub">Residuo > 50%</div></div>`;
   }
 
-  // Stacked chart data
+  
   const cortoBassaData = [];
   const cortoRegData = [];
   const regData = [];
@@ -1603,7 +1603,7 @@ function renderRobot() {
     { label: "Intervallo lungo (>12h) e alta produzione (≥14kg)", data: lungoAltaData, backgroundColor: "#6366F1" }
   ]);
 
-  // Group efficiency breakdown table
+  
   const effTbody = document.getElementById("robot-efficiency-table");
   if (effTbody) {
     effTbody.innerHTML = groupEfficiency.map(e => {
@@ -1623,8 +1623,8 @@ function renderRobot() {
     }).join("");
   }
 
-  // COMPUTATION OF TOP RANKINGS
-  // 1. TOP 10 Produzione Latte per Visita
+  
+  
   const topLatte = [...ddiRows].sort((a,b) => (b.LatteKg||0) - (a.LatteKg||0)).slice(0, 10);
   const tbLatte = document.getElementById("top-latte-table");
   if (tbLatte) {
@@ -1639,7 +1639,7 @@ function renderRobot() {
     ).join("");
   }
 
-  // 2. TOP 10 Allarmi / Falli
+  
   const alarmMap = {};
   ddiRows.filter(r => r.IsAlert).forEach(r => {
     const c = r.NumeroCapo || "EUR";
@@ -1660,7 +1660,7 @@ function renderRobot() {
     ).join("");
   }
 
-  // 3. TOP 10 Residuo Mangime
+  
   const topResiduo = [...alimentareRows].sort((a,b) => (b.Residuo_kg||0) - (a.Residuo_kg||0)).slice(0, 10);
   const tbResiduo = document.getElementById("top-residuo-table");
   if (tbResiduo) {
@@ -1675,7 +1675,7 @@ function renderRobot() {
     ).join("");
   }
 
-  // 4. TOP 10 Intervalli Più Lunghi (>12h)
+  
   const topIntervalli = [...ddiRows].sort((a,b) => (b.IntervalloOre||0) - (a.IntervalloOre||0)).slice(0, 10);
   const tbIntervalli = document.getElementById("top-intervalli-table");
   if (tbIntervalli) {
@@ -1690,7 +1690,7 @@ function renderRobot() {
     ).join("");
   }
 
-  // Render Tables
+  
   const tbVisite = document.getElementById("robot-visite-table");
   if (tbVisite) {
     tbVisite.innerHTML = ddiRows.slice(0, 100).map(r => `
@@ -1784,7 +1784,7 @@ function renderSanita() {
   }
   lineChart("chartSS", ssLabels, [{ label:ssLineLabel, data:ssData, borderColor:ssLineColor, backgroundColor:ssLineColor+"20", borderWidth:activeGrp.san==="ALL"?2.5:2, pointRadius:3, tension:.3, fill:false }], "SS/capo [kg]");
   document.getElementById("chartSS-title").textContent="Ingestione Sostanza Secca per Capo  "+ssTitleSuffix;
-  //  Summary fila promedio del periodo
+  
 const sanDKeysSorted = dates.map(d=>dateSortKey(d)).sort();
 const sanDesde = dates.find(d=>dateSortKey(d)===sanDKeysSorted[0]);
 const sanHasta = dates.find(d=>dateSortKey(d)===sanDKeysSorted[sanDKeysSorted.length-1]);
@@ -1828,12 +1828,12 @@ document.getElementById("san-table").innerHTML=rows.sort((a,b)=>dateSortKey(b.Da
   document.getElementById("var-bars-content").innerHTML=varSorted.map(r=>{ const v=n(r.Var_SS_pct); const w=Math.min(Math.abs(v)/maxAbsVar*100,100); const col=v>5?"#16A34A":v<-5?"#DC2626":v<-2?"#D97706":"#64748B"; return `<div class="var-bar-row"><div class="var-bar-lbl">Gr.${r.CreGR}</div><div class="var-bar-track"><div class="var-bar-fill" style="width:${w}%;background:${col}"></div></div><div class="var-bar-pct" style="color:${col}">${PCT(v)}</div></div>`; }).join("");
 }
 
-/* EXECUTIVE HANDLERS & PRINT PREPARATION */
+ 
 function prepareForPDFPrint() {
   const activeSec = document.querySelector('.section.active')?.id?.replace('sec-', '') || 'home';
   const sections = document.querySelectorAll('.section');
   
-  // Show all sections so Chart.js has container dimensions
+  
   sections.forEach(s => s.style.display = 'block');
   
   if (typeof renderProduzione === 'function') renderProduzione();
@@ -1898,4 +1898,4 @@ function dmsSelectPreset(key, containerId, renderFn, count) {
 </body>
 </html>
 
-<!-- deploy:1797320346136 -->
+<!-- deploy:1797334651413 -->
